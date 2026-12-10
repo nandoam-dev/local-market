@@ -17,16 +17,13 @@ Thumbs.db
 # ───────────── Go (api/) ─────────────
 api/bin/
 api/tmp/
-*.exe
-*.test
-*.out
+api/*.exe
+api/*.test
+api/*.out
 coverage.txt
 coverage.html
-# Go workspace
 go.work
 go.work.sum
-# Live-reload tool (air)
-api/tmp/
 .air.toml.local
 
 # ───────────── Node / Next.js (web/) ─────────────
@@ -36,6 +33,7 @@ web/out/
 web/build/
 web/.vercel/
 web/next-env.d.ts
+web/.turbo/
 *.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*
@@ -57,3 +55,4 @@ docker-compose.override.yml
 uploads/
 *.log
 logs/
+*.pid
