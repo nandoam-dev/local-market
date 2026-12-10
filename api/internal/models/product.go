@@ -21,4 +21,7 @@ type ProductView struct {
 	ShopName string `db:"shop_name" json:"shop_name"`
 	ShopSlug string `db:"shop_slug" json:"shop_slug"`
 	City     string `db:"city" json:"city"`
+
+	ImageKey *string `db:"image_key" json:"-"`
+	ImageURL *string `db:"-" json:"image_url"` // filled in by the handler
 }

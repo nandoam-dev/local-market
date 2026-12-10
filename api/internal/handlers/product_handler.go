@@ -8,6 +8,7 @@ import (
 
 	"local-market/internal/models"
 	"local-market/internal/repository"
+	"local-market/internal/storage"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -47,6 +48,14 @@ func productErr(ctx *gin.Context, err error, action string) {
 	default:
 		log.Printf("%s: %v", action, err)
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+	}
+}
+
+// withImageURL fills the cover image URL from the key the query returned.
+func withImageURL(store *storage.Storage, v *models.ProductView) {
+	if v.ImageKey != nil {
+		url := store.PublicURL(*v.ImageKey)
+		v.ImageURL = &url
 	}
 }
 
@@ -91,7 +100,12 @@ func ListMyProductsHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 	}
 }
 
-func GetMyProductHandler(pool *pgxpool.Pool) gin.HandlerFunc {
+type myProductDetail struct {
+	models.Product
+	Images []imageOut `json:"images"`
+}
+
+func GetMyProductHandler(pool *pgxpool.Pool, store *storage.Storage) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		seller := ctx.MustGet("seller").(*models.SellerProfile)
 
@@ -101,7 +115,13 @@ func GetMyProductHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 			return
 		}
 
-		ctx.JSON(http.StatusOK, product)
+		images, err := repository.ListProductImages(ctx.Request.Context(), pool, product.ID)
+		if err != nil {
+			productErr(ctx, err, "get my product images")
+			return
+		}
+
+		ctx.JSON(http.StatusOK, myProductDetail{Product: *product, Images: imagesOut(store, images)})
 	}
 }
 
@@ -125,13 +145,28 @@ func UpdateMyProductHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 	}
 }
 
-func DeleteMyProductHandler(pool *pgxpool.Pool) gin.HandlerFunc {
+// DeleteMyProductHandler also removes the product's image files from the bucket.
+// The keys are read first because the rows disappear with the product (ON DELETE CASCADE),
+// but they are only used after the delete succeeded, so another seller's ID deletes nothing.
+func DeleteMyProductHandler(pool *pgxpool.Pool, store *storage.Storage) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		seller := ctx.MustGet("seller").(*models.SellerProfile)
+
+		keys, err := repository.ListImageKeys(ctx.Request.Context(), pool, ctx.Param("id"))
+		if err != nil {
+			productErr(ctx, err, "list image keys")
+			return
+		}
 
 		if err := repository.DeleteProduct(ctx.Request.Context(), pool, ctx.Param("id"), seller.ID); err != nil {
 			productErr(ctx, err, "delete product")
 			return
+		}
+
+		for _, key := range keys {
+			if err := store.Delete(ctx.Request.Context(), key); err != nil {
+				log.Printf("delete object %s: %v", key, err)
+			}
 		}
 
 		ctx.JSON(http.StatusOK, gin.H{"message": "product deleted"})
@@ -140,7 +175,7 @@ func DeleteMyProductHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 
 // ───────────── Public routes ─────────────
 
-func ListProductsHandler(pool *pgxpool.Pool) gin.HandlerFunc {
+func ListProductsHandler(pool *pgxpool.Pool, store *storage.Storage) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		limit, offset, ok := parsePaging(ctx)
 		if !ok {
@@ -162,11 +197,20 @@ func ListProductsHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 			return
 		}
 
+		for i := range products {
+			withImageURL(store, &products[i])
+		}
+
 		ctx.JSON(http.StatusOK, products)
 	}
 }
 
-func GetProductHandler(pool *pgxpool.Pool) gin.HandlerFunc {
+type productDetail struct {
+	models.ProductView
+	Images []imageOut `json:"images"`
+}
+
+func GetProductHandler(pool *pgxpool.Pool, store *storage.Storage) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		product, err := repository.GetActiveProduct(ctx.Request.Context(), pool, ctx.Param("id"))
 		if err != nil {
@@ -174,6 +218,14 @@ func GetProductHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 			return
 		}
 
-		ctx.JSON(http.StatusOK, product)
+		images, err := repository.ListProductImages(ctx.Request.Context(), pool, product.ID)
+		if err != nil {
+			productErr(ctx, err, "get product images")
+			return
+		}
+
+		withImageURL(store, product)
+
+		ctx.JSON(http.StatusOK, productDetail{ProductView: *product, Images: imagesOut(store, images)})
 	}
 }

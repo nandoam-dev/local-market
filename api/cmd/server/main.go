@@ -7,6 +7,7 @@ import (
 	"local-market/internal/database"
 	"local-market/internal/handlers"
 	"local-market/internal/middleware"
+	"local-market/internal/storage"
 
 	"github.com/gin-gonic/gin"
 )
@@ -23,6 +24,16 @@ func main() {
 	}
 
 	defer pool.Close()
+
+	store := storage.New(storage.Config{
+		Endpoint:       cfg.S3Endpoint,
+		PublicEndpoint: cfg.S3PublicEndpoint,
+		Region:         cfg.S3Region,
+		AccessKey:      cfg.S3AccessKey,
+		SecretKey:      cfg.S3SecretKey,
+		Bucket:         cfg.S3Bucket,
+		PublicBaseURL:  cfg.S3PublicBaseURL,
+	})
 
 	router := gin.New()
 	router.Use(gin.Logger(), gin.Recovery())
@@ -49,8 +60,8 @@ func main() {
 
 	//? Public Catalog Routes
 	router.GET("/categories", handlers.ListCategoriesHandler(pool))
-	router.GET("/products", handlers.ListProductsHandler(pool))
-	router.GET("/products/:id", handlers.GetProductHandler(pool))
+	router.GET("/products", handlers.ListProductsHandler(pool, store))
+	router.GET("/products/:id", handlers.GetProductHandler(pool, store))
 
 	//? Authenticated Routes (any logged-in user)
 	authed := router.Group("")
@@ -69,9 +80,14 @@ func main() {
 			//? Seller Products
 			seller.GET("/products", handlers.ListMyProductsHandler(pool))
 			seller.POST("/products", handlers.CreateProductHandler(pool))
-			seller.GET("/products/:id", handlers.GetMyProductHandler(pool))
+			seller.GET("/products/:id", handlers.GetMyProductHandler(pool, store))
 			seller.PUT("/products/:id", handlers.UpdateMyProductHandler(pool))
-			seller.DELETE("/products/:id", handlers.DeleteMyProductHandler(pool))
+			seller.DELETE("/products/:id", handlers.DeleteMyProductHandler(pool, store))
+
+			//? Product Images
+			seller.POST("/products/:id/images/presign", handlers.PresignImageHandler(pool, store))
+			seller.POST("/products/:id/images", handlers.ConfirmImageHandler(pool, store))
+			seller.DELETE("/products/:id/images/:imageId", handlers.DeleteImageHandler(pool, store))
 		}
 	}
 
