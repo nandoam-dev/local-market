@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"time"
 
 	"local-market/internal/config"
 	"local-market/internal/database"
@@ -9,6 +10,7 @@ import (
 	"local-market/internal/middleware"
 	"local-market/internal/storage"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
@@ -37,6 +39,12 @@ func main() {
 
 	router := gin.New()
 	router.Use(gin.Logger(), gin.Recovery())
+	router.Use(cors.New(cors.Config{
+		AllowOrigins: []string{"http://localhost:3000"},
+		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders: []string{"Authorization", "Content-Type"},
+		MaxAge:       12 * time.Hour,
+	}))
 
 	if err := router.SetTrustedProxies(nil); err != nil {
 		log.Fatal("Failed to set trusted proxies:", err)
