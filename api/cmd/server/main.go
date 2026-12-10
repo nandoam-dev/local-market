@@ -47,6 +47,11 @@ func main() {
 	router.GET("/sellers", handlers.ListSellersHandler(pool))
 	router.GET("/sellers/:slug", handlers.GetSellerBySlugHandler(pool))
 
+	//? Public Catalog Routes
+	router.GET("/categories", handlers.ListCategoriesHandler(pool))
+	router.GET("/products", handlers.ListProductsHandler(pool))
+	router.GET("/products/:id", handlers.GetProductHandler(pool))
+
 	//? Authenticated Routes (any logged-in user)
 	authed := router.Group("")
 	authed.Use(middleware.AuthMiddleware(cfg))
@@ -60,6 +65,13 @@ func main() {
 		{
 			seller.GET("", handlers.GetMySellerHandler())
 			seller.PUT("", handlers.UpdateMySellerHandler(pool))
+
+			//? Seller Products
+			seller.GET("/products", handlers.ListMyProductsHandler(pool))
+			seller.POST("/products", handlers.CreateProductHandler(pool))
+			seller.GET("/products/:id", handlers.GetMyProductHandler(pool))
+			seller.PUT("/products/:id", handlers.UpdateMyProductHandler(pool))
+			seller.DELETE("/products/:id", handlers.DeleteMyProductHandler(pool))
 		}
 	}
 
