@@ -13,18 +13,19 @@ import (
 
 var ErrEmailTaken = errors.New("email already registered")
 
-func CreateUser(ctx context.Context, pool *pgxpool.Pool, email, password string) (*models.User, error) {
+func CreateUser(ctx context.Context, pool *pgxpool.Pool, name, email, password string) (*models.User, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 
 	defer cancel()
 
 	query := `
-		INSERT INTO users (email, password)
-		VALUES ($1, $2)
-		RETURNING id, email, password, created_at, updated_at
+		INSERT INTO users (name, email, password)
+		VALUES ($1, $2, $3)
+		RETURNING id, name, email, password, created_at, updated_at
 	`
 
-	rows, err := pool.Query(ctx, query, email, password)
+	rows, err := pool.Query(ctx, query, name, email, password)
+
 	if err != nil {
 		return nil, err
 	}
@@ -47,7 +48,7 @@ func GetUserByEmail(ctx context.Context, pool *pgxpool.Pool, email string) (*mod
 	defer cancel()
 
 	query := `
-		SELECT id, email, password, created_at, updated_at
+		SELECT id, name, email, password, created_at, updated_at
 		FROM users
 		WHERE LOWER(email) = LOWER($1)
 	`
@@ -74,7 +75,7 @@ func GetUserByID(ctx context.Context, pool *pgxpool.Pool, id string) (*models.Us
 	defer cancel()
 
 	query := `
-		SELECT id, email, password, created_at, updated_at
+		SELECT id, name, email, password, created_at, updated_at
 		FROM users
 		WHERE id = $1
 	`

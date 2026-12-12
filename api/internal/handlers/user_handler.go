@@ -16,6 +16,7 @@ import (
 )
 
 type RegisterInput struct {
+	Name     string `json:"name" binding:"required,min=2,max=100"`
 	Email    string `json:"email" binding:"required,email,max=255"`
 	Password string `json:"password" binding:"required,min=5,max=72"`
 }
@@ -29,6 +30,13 @@ func RegisterHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 			return
 		}
 
+		name := strings.TrimSpace(input.Name)
+
+		if len(name) < 2 {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "name must be at least 2 characters"})
+			return
+		}
+
 		email := strings.ToLower(strings.TrimSpace(input.Email))
 
 		hash, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
@@ -39,7 +47,7 @@ func RegisterHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 			return
 		}
 
-		user, err := repository.CreateUser(ctx.Request.Context(), pool, email, string(hash))
+		user, err := repository.CreateUser(ctx.Request.Context(), pool, name, email, string(hash))
 
 		if err != nil {
 			if errors.Is(err, repository.ErrEmailTaken) {
