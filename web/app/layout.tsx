@@ -1,10 +1,11 @@
-import { Geist_Mono, Inter } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google"
 
-import { ThemeProvider } from "@/components/theme-provider";
-import { cn } from "@/lib/utils";
-import "./globals.css";
+import { ThemeProvider } from "@/components/theme-provider"
+import { cn } from "@/lib/utils"
+import "./globals.css"
+import { SiteHeader } from "@/components/header/site-header"
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
@@ -20,10 +21,20 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
+      className={cn(
+        "antialiased",
+        fontMono.variable,
+        "font-sans",
+        inter.variable
+      )}
     >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
+      <body className="bg-accent">
+        <ThemeProvider>
+          <SiteHeader />
+          <main className="mx-auto max-w-6xl min-h-svh bg-white p-5">
+            {children}
+          </main>
+        </ThemeProvider>
       </body>
     </html>
   )
