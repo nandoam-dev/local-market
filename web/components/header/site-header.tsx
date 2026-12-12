@@ -45,7 +45,7 @@ export async function SiteHeader() {
                   })
                 )}
               >
-                {me.seller ? "Dasbor Toko" : "Mulai Berjualan"}
+                {me.seller ? "Dashboard" : "Mulai Berjualan"}
               </Link>
               <form action={logout}>
                 <button

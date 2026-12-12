@@ -37,3 +37,12 @@ export type Me = {
   user: { id: string; email: string; name?: string }
   seller: Seller | null
 }
+
+export type SellerProductRow = {
+  id: string
+  title: string
+  price: number
+  stock: number
+  status: "active" | "hidden"
+  image_url: string | null
+}
