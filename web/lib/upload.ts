@@ -16,7 +16,7 @@ export function validateImage(file: File): string | null {
 }
 
 export async function uploadProductImage(
-  productId: number,
+  productId: string,
   file: File
 ): Promise<ProductImage> {
   const invalid = validateImage(file)
