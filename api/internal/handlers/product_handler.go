@@ -81,7 +81,7 @@ func CreateProductHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 	}
 }
 
-func ListMyProductsHandler(pool *pgxpool.Pool) gin.HandlerFunc {
+func ListMyProductsHandler(pool *pgxpool.Pool, store *storage.Storage) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		seller := ctx.MustGet("seller").(*models.SellerProfile)
 
@@ -94,6 +94,13 @@ func ListMyProductsHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 		if err != nil {
 			productErr(ctx, err, "list my products")
 			return
+		}
+
+		for i := range products {
+			if products[i].ImageKey != nil {
+				url := store.PublicURL(*products[i].ImageKey)
+				products[i].ImageURL = &url
+			}
 		}
 
 		ctx.JSON(http.StatusOK, products)

@@ -25,3 +25,11 @@ type ProductView struct {
 	ImageKey *string `db:"image_key" json:"-"`
 	ImageURL *string `db:"-" json:"image_url"` // filled in by the handler
 }
+
+// ProductListItem is a seller's product with its cover image.
+type ProductListItem struct {
+	Product
+
+	ImageKey *string `db:"image_key" json:"-"`
+	ImageURL *string `db:"-" json:"image_url"` // filled in by the handler
+}

@@ -86,7 +86,7 @@ func main() {
 			seller.PUT("", handlers.UpdateMySellerHandler(pool))
 
 			//? Seller Products
-			seller.GET("/products", handlers.ListMyProductsHandler(pool))
+			seller.GET("/products", handlers.ListMyProductsHandler(pool, store))
 			seller.POST("/products", handlers.CreateProductHandler(pool))
 			seller.GET("/products/:id", handlers.GetMyProductHandler(pool, store))
 			seller.PUT("/products/:id", handlers.UpdateMyProductHandler(pool))

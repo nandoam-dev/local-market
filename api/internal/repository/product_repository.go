@@ -107,16 +107,20 @@ func GetProductForSeller(ctx context.Context, pool *pgxpool.Pool, id, sellerID s
 	return &product, nil
 }
 
-func ListProductsBySeller(ctx context.Context, pool *pgxpool.Pool, sellerID string, limit, offset int) ([]models.Product, error) {
+func ListProductsBySeller(ctx context.Context, pool *pgxpool.Pool, sellerID string, limit, offset int) ([]models.ProductListItem, error) {
 	ctx, cancel := context.WithTimeout(ctx, queryTimeout)
 
 	defer cancel()
 
 	query := `
-		SELECT ` + productColumns + `
-		FROM products
-		WHERE seller_id = $1
-		ORDER BY created_at DESC
+		SELECT p.id, p.seller_id, p.category_id, p.title, p.description, p.price, p.stock,
+		       p.status, p.created_at, p.updated_at,
+		       (SELECT object_key FROM product_images
+		        WHERE product_id = p.id
+		        ORDER BY position, created_at LIMIT 1) AS image_key
+		FROM products p
+		WHERE p.seller_id = $1
+		ORDER BY p.created_at DESC
 		LIMIT $2 OFFSET $3
 	`
 
@@ -125,13 +129,13 @@ func ListProductsBySeller(ctx context.Context, pool *pgxpool.Pool, sellerID stri
 		return nil, err
 	}
 
-	products, err := pgx.CollectRows(rows, pgx.RowToStructByName[models.Product])
+	products, err := pgx.CollectRows(rows, pgx.RowToStructByName[models.ProductListItem])
 	if err != nil {
 		return nil, err
 	}
 
 	if products == nil {
-		products = []models.Product{}
+		products = []models.ProductListItem{}
 	}
 
 	return products, nil
