@@ -1,6 +1,6 @@
-import Link from "next/link"
 import { redirect } from "next/navigation"
 import { getMe } from "@/lib/session"
+import { DashboardNav } from "@/components/dashboard/dashboard-nav"
 
 export default async function DashboardLayout({
   children,
@@ -12,28 +12,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="space-y-6">
-      {me.seller && (
-        <nav className="flex flex-wrap items-center gap-4 border-b pb-3 text-sm">
-          <Link
-            href="/dashboard/produk"
-            className="font-medium hover:text-primary"
-          >
-            Produk
-          </Link>
-          <Link
-            href="/dashboard/pengaturan"
-            className="font-medium hover:text-primary"
-          >
-            Pengaturan toko
-          </Link>
-          <Link
-            href={`/toko/${me.seller.slug}`}
-            className="ml-auto text-muted-foreground hover:text-foreground"
-          >
-            Lihat toko →
-          </Link>
-        </nav>
-      )}
+      {me.seller && <DashboardNav storeHref={`/toko/${me.seller.slug}`} />}
       {children}
     </div>
   )

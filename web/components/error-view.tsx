@@ -31,7 +31,7 @@ export function ErrorView({
   }
 
   return (
-    <div className="space-y-4 py-16 text-center">
+    <div className="space-y-5 py-16 text-center">
       <h1 className="text-2xl font-semibold">Terjadi kesalahan</h1>
       <p className="mx-auto max-w-md text-muted-foreground">
         Maaf, halaman ini tidak bisa dimuat. Coba lagi sebentar lagi.

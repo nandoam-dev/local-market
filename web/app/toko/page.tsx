@@ -8,7 +8,7 @@ export default async function ShopsPage() {
   const sellers = await apiFetch<Seller[]>("/sellers")
 
   return (
-    <div className="p-3 space-y-6">
+    <div className="space-y-6 p-3">
       <h1 className="text-2xl font-semibold tracking-tight">Toko pengrajin</h1>
       {sellers.length === 0 ? (
         <p className="text-muted-foreground">Belum ada toko.</p>

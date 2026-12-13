@@ -19,8 +19,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-const selectClass =
-  "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+// const selectClass =
+//   "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 
 export function ProductForm({
   categories,
@@ -34,6 +34,11 @@ export function ProductForm({
   const [saved, setSaved] = useState(false)
   const [pending, setPending] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+
+  const [categoryId, setCategoryId] = useState<string | null>(
+    product?.category_id != null ? String(product.category_id) : null
+  )
+  const [status, setStatus] = useState<string>(product?.status ?? "active")
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -89,7 +94,7 @@ export function ProductForm({
   ]
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-5">
       <div className="space-y-2">
         <Label htmlFor="title">Nama produk</Label>
         <Input
@@ -106,9 +111,8 @@ export function ProductForm({
         <Select
           name="category_id"
           items={categoryItems}
-          defaultValue={
-            product?.category_id != null ? String(product.category_id) : null
-          }
+          value={categoryId}
+          onValueChange={setCategoryId}
           required
         >
           <SelectTrigger id="category_id" className="w-full">
@@ -171,7 +175,8 @@ export function ProductForm({
         <Select
           name="status"
           items={statusItems}
-          defaultValue={product?.status ?? "active"}
+          value={status}
+          onValueChange={(v) => setStatus(v ?? "active")}
         >
           <SelectTrigger id="status" className="w-full">
             <SelectValue />

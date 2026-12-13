@@ -62,7 +62,7 @@ export function ShopForm({ seller }: { seller?: Seller }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-5">
       <div className="space-y-2">
         <Label htmlFor="shop_name">Nama toko</Label>
         <Input

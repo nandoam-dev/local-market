@@ -52,7 +52,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate={false}>
+    <form onSubmit={onSubmit} className="space-y-5" noValidate={false}>
       {!isLogin && (
         <div className="space-y-2">
           <Label htmlFor="name">Nama</Label>

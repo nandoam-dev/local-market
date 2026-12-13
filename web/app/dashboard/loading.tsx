@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 export default function Loading() {
   return (
-    <div className="space-y-4" role="status" aria-label="Memuat">
+    <div className="space-y-5" role="status" aria-label="Memuat">
       <Skeleton className="h-8 w-48" />
       {Array.from({ length: 4 }, (_, i) => (
         <div key={i} className="flex items-center gap-4">

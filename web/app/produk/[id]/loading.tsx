@@ -8,7 +8,7 @@ export default function Loading() {
       aria-label="Memuat"
     >
       <Skeleton className="aspect-square w-full rounded-lg" />
-      <div className="space-y-4">
+      <div className="space-y-5">
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-8 w-3/4" />
         <Skeleton className="h-8 w-40" />
