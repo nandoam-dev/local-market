@@ -18,18 +18,20 @@ type Product struct {
 // ProductView is what buyers see: the product plus its shop.
 type ProductView struct {
 	Product
-	ShopName string `db:"shop_name" json:"shop_name"`
-	ShopSlug string `db:"shop_slug" json:"shop_slug"`
-	City     string `db:"city" json:"city"`
+	Category Category `db:"category" json:"category"`
+	ShopName string   `db:"shop_name" json:"shop_name"`
+	ShopSlug string   `db:"shop_slug" json:"shop_slug"`
+	City     string   `db:"city" json:"city"`
 
 	ImageKey *string `db:"image_key" json:"-"`
-	ImageURL *string `db:"-" json:"image_url"` // filled in by the handler
+	ImageURL *string `db:"-" json:"image_url"`
 }
 
 // ProductListItem is a seller's product with its cover image.
 type ProductListItem struct {
 	Product
+	Category Category `db:"category" json:"category"`
 
 	ImageKey *string `db:"image_key" json:"-"`
-	ImageURL *string `db:"-" json:"image_url"` // filled in by the handler
+	ImageURL *string `db:"-" json:"image_url"`
 }

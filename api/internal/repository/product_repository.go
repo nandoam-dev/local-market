@@ -18,12 +18,14 @@ const productColumns = `id, seller_id, category_id, title, description, price, s
 const productViewSelect = `
 	SELECT p.id, p.seller_id, p.category_id, p.title, p.description, p.price, p.stock,
 	       p.status, p.created_at, p.updated_at,
+	       json_build_object('id', c.id, 'name', c.name, 'slug', c.slug) AS category,
 	       s.shop_name, s.slug AS shop_slug, s.city,
 	       (SELECT object_key FROM product_images
 	        WHERE product_id = p.id
 	        ORDER BY position, created_at LIMIT 1) AS image_key
 	FROM products p
 	JOIN seller_profiles s ON s.id = p.seller_id
+	JOIN categories c ON c.id = p.category_id
 `
 
 type ProductParams struct {
@@ -115,10 +117,12 @@ func ListProductsBySeller(ctx context.Context, pool *pgxpool.Pool, sellerID stri
 	query := `
 		SELECT p.id, p.seller_id, p.category_id, p.title, p.description, p.price, p.stock,
 		       p.status, p.created_at, p.updated_at,
+		       json_build_object('id', c.id, 'name', c.name, 'slug', c.slug) AS category,
 		       (SELECT object_key FROM product_images
 		        WHERE product_id = p.id
 		        ORDER BY position, created_at LIMIT 1) AS image_key
 		FROM products p
+		JOIN categories c ON c.id = p.category_id
 		WHERE p.seller_id = $1
 		ORDER BY p.created_at DESC
 		LIMIT $2 OFFSET $3
