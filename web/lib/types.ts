@@ -17,7 +17,8 @@ export type Product = ProductListItem & {
   stock: number
   status: "active" | "hidden"
   category_id: string
-  category_name?: string
+  // category_name?: string
+  category: Category
   images: ProductImage[]
 }
 

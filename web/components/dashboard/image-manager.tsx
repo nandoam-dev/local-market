@@ -90,8 +90,8 @@ export function ImageManager({
       </div>
 
       <p className="text-xs text-muted-foreground">
-        JPEG, PNG, atau WebP, maksimal 5 MB per foto. Foto pertama menjadi
-        sampul.
+        JPEG, PNG, atau WebP, maksimal 5 MB per foto. Foto pertama menjadi foto
+        utama.
       </p>
 
       {error && (
@@ -118,7 +118,7 @@ export function ImageManager({
                 />
                 {i === 0 && (
                   <span className="absolute top-1 left-1 rounded bg-background/90 px-1.5 py-0.5 text-xs">
-                    Sampul
+                    Utama
                   </span>
                 )}
               </div>

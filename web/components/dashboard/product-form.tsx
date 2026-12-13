@@ -9,6 +9,16 @@ import { Textarea } from "@/components/ui/textarea"
 import { api } from "@/lib/client-api"
 import type { Category, Product } from "@/lib/types"
 
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+
 const selectClass =
   "h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
 
@@ -68,6 +78,16 @@ export function ProductForm({
     router.refresh()
   }
 
+  const categoryItems = categories.map((c) => ({
+    label: c.name,
+    value: String(c.id),
+  }))
+
+  const statusItems = [
+    { label: "Aktif (tampil di toko)", value: "active" },
+    { label: "Disembunyikan", value: "hidden" },
+  ]
+
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
@@ -83,22 +103,28 @@ export function ProductForm({
 
       <div className="space-y-2">
         <Label htmlFor="category_id">Kategori</Label>
-        <select
-          id="category_id"
+        <Select
           name="category_id"
-          defaultValue={product?.category_id ?? ""}
+          items={categoryItems}
+          defaultValue={
+            product?.category_id != null ? String(product.category_id) : null
+          }
           required
-          className={selectClass}
         >
-          <option value="" disabled>
-            Pilih kategori
-          </option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger id="category_id" className="w-full">
+            <SelectValue placeholder="Pilih kategori" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectLabel>Kategori</SelectLabel>
+              {categoryItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -142,15 +168,25 @@ export function ProductForm({
 
       <div className="space-y-2">
         <Label htmlFor="status">Status</Label>
-        <select
-          id="status"
+        <Select
           name="status"
+          items={statusItems}
           defaultValue={product?.status ?? "active"}
-          className={selectClass}
         >
-          <option value="active">Aktif (tampil di toko)</option>
-          <option value="hidden">Disembunyikan</option>
-        </select>
+          <SelectTrigger id="status" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectLabel>Status</SelectLabel>
+              {statusItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
       </div>
 
       {error && (

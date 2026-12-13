@@ -41,9 +41,9 @@ export default async function ProductPage({ params }: Props) {
 
       <div className="space-y-6">
         <div className="space-y-2">
-          {product.category_name && (
+          {product.category.name && (
             <p className="text-sm text-muted-foreground">
-              {product.category_name}
+              {product.category.name}
             </p>
           )}
           <h1 className="text-2xl font-semibold tracking-tight">
