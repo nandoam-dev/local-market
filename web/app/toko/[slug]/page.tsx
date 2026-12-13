@@ -31,7 +31,7 @@ export default async function ShopPage({ params }: Props) {
   )
 
   return (
-    <div className="space-y-8 p-3">
+    <div className="space-y-8 md:p-3">
       <header className="space-y-3">
         <h1 className="text-3xl font-semibold tracking-tight">
           {seller.shop_name}

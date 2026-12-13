@@ -50,7 +50,7 @@ export default async function HomePage({
   }
 
   return (
-    <div className="p-3 space-y-8">
+    <div className="md:p-3 space-y-8">
       <section className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight">
           Kerajinan tangan lokal

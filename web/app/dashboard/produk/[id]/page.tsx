@@ -33,7 +33,7 @@ export default async function EditProductPage({
   const categories = await apiFetch<Category[]>("/categories")
 
   return (
-    <div className="space-y-6 p-3">
+    <div className="space-y-6 md:p-3">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Ubah produk</h1>
         <Link

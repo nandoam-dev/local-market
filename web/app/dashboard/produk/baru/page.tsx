@@ -10,7 +10,7 @@ export default async function NewProductPage() {
   const categories = await apiFetch<Category[]>("/categories")
 
   return (
-    <div className="max-w-xl space-y-6 p-3">
+    <div className="max-w-xl space-y-6 md:p-3">
       <h1 className="text-2xl font-semibold tracking-tight">Produk baru</h1>
       <ProductForm categories={categories} />
       <p className="text-sm text-muted-foreground">

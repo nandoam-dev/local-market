@@ -16,7 +16,7 @@ export default async function ProductsPage() {
   })
 
   return (
-    <div className="space-y-6 p-3">
+    <div className="space-y-6 md:p-3">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Produk saya</h1>
         <Link href="/dashboard/produk/baru" className={cn(buttonVariants())}>

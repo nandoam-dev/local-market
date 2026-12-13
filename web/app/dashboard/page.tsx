@@ -10,7 +10,7 @@ export default async function DashboardPage() {
   if (me.seller) redirect("/dashboard/produk")
 
   return (
-    <div className="mx-auto max-w-xl space-y-6 p-3">
+    <div className="mx-auto max-w-xl space-y-6 md:p-3">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">
           Buka toko Anda
