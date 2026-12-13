@@ -7,6 +7,7 @@ import { getSeller } from "@/lib/data"
 import { cn } from "@/lib/utils"
 import type { ProductListItem } from "@/lib/types"
 import { ProductCard } from "@/components/products/product-card"
+import { Separator } from "@/components/ui/separator"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -60,6 +61,8 @@ export default async function ShopPage({ params }: Props) {
           </a>
         )}
       </header>
+
+      <Separator />
 
       {products.length === 0 ? (
         <p className="py-12 text-center text-muted-foreground">
