@@ -63,7 +63,7 @@ export function ProductFilters({ categories, q, city, category }: Props) {
         {hasFilters && (
           <Link
             href="/"
-            className="ml-auto text-sm text-muted-foreground hover:text-foreground"
+            className="ml-auto text-sm text-destructive/50 hover:text-foreground"
           >
             Hapus filter
           </Link>

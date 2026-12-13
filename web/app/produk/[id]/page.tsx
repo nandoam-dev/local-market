@@ -33,6 +33,8 @@ export default async function ProductPage({ params }: Props) {
     : null
   const soldOut = product.stock === 0
 
+  console.log("produk:", product)
+
   return (
     <div className="grid gap-8 p-3 lg:grid-cols-2">
       <ProductGallery images={product.images ?? []} title={product.title} />
